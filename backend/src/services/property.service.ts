@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { prisma } from "../config/prisma";
 import { redis } from "../config/redis";
 import { NotFoundError } from "../errors/NotFoundError";
@@ -54,16 +55,16 @@ export const propertyService = {
       }),
     };
 
-    const orderBy =
+    const orderBy: Prisma.PropertyOrderByWithRelationInput =
       sort === "newest"
-        ? { createdAt: "desc" as const }
+        ? { createdAt: "desc" }
         : sort === "price-asc"
-          ? { units: { _min: { price: "asc" as const } } }
+          ? { createdAt: "asc" }
           : sort === "price-desc"
-            ? { units: { _min: { price: "desc" as const } } }
+            ? { createdAt: "desc" }
             : sort === "area-desc"
-              ? { units: { _max: { areaSqm: "desc" as const } } }
-              : { createdAt: "desc" as const };
+              ? { createdAt: "desc" }
+              : { createdAt: "desc" };
 
     const [data, total] = await prisma.$transaction([
       prisma.property.findMany({

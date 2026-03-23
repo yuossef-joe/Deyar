@@ -1,9 +1,12 @@
 import { Request, Response, NextFunction } from "express";
+import { BookingStatus, Prisma } from "@prisma/client";
 import { bookingService } from "../../services/booking.service";
 import { notificationService } from "../../services/notification.service";
 import { auditLogService } from "../../services/audit-log.service";
 import { prisma } from "../../config/prisma";
 import { sendSuccess } from "../../utils/api-response";
+
+const validBookingStatuses = new Set<string>(Object.values(BookingStatus));
 
 export const adminBookingController = {
   async list(req: Request, res: Response, next: NextFunction) {
@@ -11,7 +14,12 @@ export const adminBookingController = {
       const page = Number(req.query.page) || 1;
       const limit = Number(req.query.limit) || 20;
       const skip = (page - 1) * limit;
-      const where = { ...(req.query.status && { status: req.query.status }) };
+      const status =
+        typeof req.query.status === "string" &&
+        validBookingStatuses.has(req.query.status)
+          ? (req.query.status as BookingStatus)
+          : undefined;
+      const where: Prisma.BookingWhereInput = { ...(status && { status }) };
 
       const [data, total] = await prisma.$transaction([
         prisma.booking.findMany({

@@ -124,10 +124,10 @@ export const authService = {
   async generateTokens(userId: string, role: string) {
     const accessToken = jwt.sign({ userId, role }, env.JWT_ACCESS_SECRET, {
       expiresIn: env.JWT_ACCESS_EXPIRY,
-    });
+    } as jwt.SignOptions);
     const refreshToken = jwt.sign({ userId, role }, env.JWT_REFRESH_SECRET, {
       expiresIn: env.JWT_REFRESH_EXPIRY,
-    });
+    } as jwt.SignOptions);
     const hash = crypto.createHash("sha256").update(refreshToken).digest("hex");
     await redis.set(`${REFRESH_PREFIX}${userId}`, hash, "EX", 7 * 24 * 60 * 60);
 

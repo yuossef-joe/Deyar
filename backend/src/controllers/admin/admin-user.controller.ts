@@ -1,9 +1,13 @@
 import { Request, Response, NextFunction } from "express";
+import { UserRole, UserStatus, Prisma } from "@prisma/client";
 import { prisma } from "../../config/prisma";
 import { auditLogService } from "../../services/audit-log.service";
 import { sendSuccess } from "../../utils/api-response";
 import { NotFoundError } from "../../errors/NotFoundError";
 import { ValidationError } from "../../errors/ValidationError";
+
+const validUserRoles = new Set<string>(Object.values(UserRole));
+const validUserStatuses = new Set<string>(Object.values(UserStatus));
 
 export const adminUserController = {
   async list(req: Request, res: Response, next: NextFunction) {
@@ -11,11 +15,19 @@ export const adminUserController = {
       const page = Number(req.query.page) || 1;
       const limit = Number(req.query.limit) || 20;
       const search = req.query.search as string | undefined;
-      const status = req.query.status as string | undefined;
-      const role = req.query.role as string | undefined;
+      const statusRaw = req.query.status as string | undefined;
+      const roleRaw = req.query.role as string | undefined;
+      const status =
+        statusRaw && validUserStatuses.has(statusRaw)
+          ? (statusRaw as UserStatus)
+          : undefined;
+      const role =
+        roleRaw && validUserRoles.has(roleRaw)
+          ? (roleRaw as UserRole)
+          : undefined;
 
       const skip = (page - 1) * limit;
-      const where = {
+      const where: Prisma.UserWhereInput = {
         ...(status && { status }),
         ...(role && { role }),
         ...(search && {

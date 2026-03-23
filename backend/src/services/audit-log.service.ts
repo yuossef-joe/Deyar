@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { prisma } from "../config/prisma";
 
 interface AuditLogParams {
@@ -23,7 +24,7 @@ export const auditLogService = {
         action,
         entityType,
         entityId,
-        details: details ?? {},
+        details: (details ?? {}) as Prisma.InputJsonValue,
         ipAddress,
         userId,
       },

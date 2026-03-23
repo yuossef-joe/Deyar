@@ -1,4 +1,5 @@
 import { Request, Response, NextFunction } from "express";
+import { PropertyStatus, PropertyType, Prisma } from "@prisma/client";
 import { prisma } from "../../config/prisma";
 import { propertyService } from "../../services/property.service";
 import { auditLogService } from "../../services/audit-log.service";
@@ -6,16 +7,33 @@ import { cacheService } from "../../services/cache.service";
 import { sendSuccess } from "../../utils/api-response";
 import { NotFoundError } from "../../errors/NotFoundError";
 
+const validPropertyStatuses = new Set<string>(Object.values(PropertyStatus));
+const validPropertyTypes = new Set<string>(Object.values(PropertyType));
+
 export const adminPropertyController = {
   async list(req: Request, res: Response, next: NextFunction) {
     try {
       const page = Number(req.query.page) || 1;
       const limit = Number(req.query.limit) || 20;
       const skip = (page - 1) * limit;
-      const where = {
-        ...(req.query.status && { status: req.query.status }),
-        ...(req.query.type && { type: req.query.type }),
-        ...(req.query.developerId && { developerId: req.query.developerId }),
+      const status =
+        typeof req.query.status === "string" &&
+        validPropertyStatuses.has(req.query.status)
+          ? (req.query.status as PropertyStatus)
+          : undefined;
+      const type =
+        typeof req.query.type === "string" &&
+        validPropertyTypes.has(req.query.type)
+          ? (req.query.type as PropertyType)
+          : undefined;
+      const developerId =
+        typeof req.query.developerId === "string"
+          ? req.query.developerId
+          : undefined;
+      const where: Prisma.PropertyWhereInput = {
+        ...(status && { status }),
+        ...(type && { type }),
+        ...(developerId && { developerId }),
       };
 
       const [data, total] = await prisma.$transaction([
