@@ -54,11 +54,6 @@ export const authApi = {
 
   changePassword: (currentPassword: string, newPassword: string) =>
     apiClient.put("/auth/me/password", { currentPassword, newPassword }),
-
-  uploadAvatar: (formData: FormData) =>
-    apiClient.put("/auth/me/avatar", formData, {
-      headers: { "Content-Type": "multipart/form-data" },
-    }),
 };
 
 // =====================
